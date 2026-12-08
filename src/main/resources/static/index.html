@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Coldplay VIP Flash Sale</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e1a47, #311042);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .card {
+            background: rgba(30, 41, 59, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 36px;
+            width: 400px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        .badge {
+            background: linear-gradient(90deg, #ec4899, #8b5cf6);
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+        h1 {
+            font-size: 26px;
+            margin: 0 0 8px 0;
+        }
+        .sub {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .seat-box {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 22px;
+        }
+        .seat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        #seat-count {
+            font-size: 36px;
+            font-weight: 800;
+            color: #38bdf8;
+            display: block;
+            margin-top: 4px;
+        }
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 1px solid #475569;
+            background: #1f2937;
+            color: #ffffff;
+            font-size: 15px;
+            margin-bottom: 14px;
+            outline: none;
+        }
+        input:focus {
+            border-color: #8b5cf6;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #6366f1, #ec4899);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:hover {
+            opacity: 0.92;
+        }
+        #status-msg {
+            margin-top: 18px;
+            font-size: 15px;
+            font-weight: 600;
+            min-height: 22px;
+        }
+        .ok { color: #34d399; }
+        .err { color: #f87171; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="badge">Live Flash Sale</div>
+    <h1 id="event-title">Coldplay VIP Ticket Sale</h1>
+    <div class="sub">Mumbai &bull; DY Patil Stadium &bull; VIP Pass</div>
+    <div class="seat-box">
+        <div class="seat-label">Remaining VIP Seats</div>
+        <strong id="seat-count">1</strong>
+    </div>
+    <input id="username" placeholder="Enter your full name" />
+    <button id="book-btn" onclick="bookSeat()">Book VIP Ticket</button>
+    <p id="status-msg"></p>
+</div>
+<script>
+    fetch('/api/status').then(r => r.json()).then(d => {
+        document.getElementById('seat-count').innerText = d.availableSeats;
+    });
+    async function bookSeat() {
+        const user = document.getElementById('username').value || 'Guest';
+        const res = await fetch('/api/book?user=' + user, { method: 'POST' });
+        const data = await res.json();
+        const msg = document.getElementById('status-msg');
+        msg.innerText = data.message;
+        msg.className = data.status === 'SUCCESS' ? 'ok' : 'err';
+        document.getElementById('seat-count').innerText = data.seatsLeft;
+    }
+</script>
+</body>
+</html>
